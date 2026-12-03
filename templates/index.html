@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Interview Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🎯 AI Interview Coach</h1>
+    <button id="themeToggle" class="ghost" type="button" aria-label="Toggle light or dark theme">🌓</button>
+  </header>
+
+  {% if not ai_enabled %}
+  <div class="notice">GEMINI_API_KEY is not set. You still get live tracking and speech metrics, but questions come from a built-in list and content coaching is limited.</div>
+  {% endif %}
+
+  <main id="practiceView">
+    <section class="card">
+      <h2>1. Set up your question</h2>
+      <div class="row">
+        <label>Role
+          <select id="role">
+            {% for r in roles %}<option>{{ r }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Difficulty
+          <select id="difficulty">
+            {% for d in difficulties %}<option {% if d == 'Medium' %}selected{% endif %}>{{ d }}</option>{% endfor %}
+          </select>
+        </label>
+        <button id="generateBtn" type="button">✨ Generate New Question</button>
+      </div>
+      <label class="full">Question
+        <textarea id="question" rows="3" placeholder="Generate a question or type your own"></textarea>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>2. Record or upload your answer</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-mode="record" type="button">📹 Record with AI Feedback</button>
+        <button class="tab" data-mode="upload" type="button">📁 Upload Video</button>
+      </div>
+
+      <div id="recordPanel">
+        <div class="stage">
+          <video id="camera" autoplay muted playsinline></video>
+          <div id="liveOverlay" class="overlay hidden">
+            <div class="meter"><span>👁️ Eye contact</span><b id="mEye">–</b></div>
+            <div class="meter"><span>🧍 Posture</span><b id="mPosture">–</b></div>
+            <div class="meter"><span>😊 Emotion</span><b id="mEmotion">–</b></div>
+            <div class="meter"><span>⚡ Engagement</span><b id="mEngage">–</b></div>
+          </div>
+          <div id="recBadge" class="rec hidden">● REC <span id="recTime">0:00</span></div>
+        </div>
+        <ul id="warnings" class="warnings"></ul>
+        <div class="row">
+          <button id="cameraBtn" type="button">Turn on camera</button>
+          <button id="recordBtn" type="button" disabled>● Start Recording</button>
+        </div>
+      </div>
+
+      <div id="uploadPanel" class="hidden">
+        <label class="drop" id="dropZone">
+          <input id="fileInput" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-msvideo,video/x-matroska">
+          <span>Drop a video here or click to choose (MP4, MOV, WEBM, AVI · max 100 MB)</span>
+        </label>
+      </div>
+
+      <video id="preview" class="hidden" controls playsinline></video>
+    </section>
+
+    <section class="card">
+      <h2>3. Get feedback</h2>
+      <button id="analyzeBtn" class="primary" type="button" disabled>🚀 Get Deep AI Analysis</button>
+      <p id="status" class="muted" role="status"></p>
+    </section>
+  </main>
+
+  <main id="reportView" class="hidden">
+    <button id="backBtn" class="ghost" type="button">← Back to Practice</button>
+    <div id="report"></div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
